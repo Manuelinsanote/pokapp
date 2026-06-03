@@ -64,6 +64,33 @@ export default function App() {
       console.log("error en getPokemon", error);
     }
   };
+
+  const typeBadgeColors = {
+    fire: "#F1503D",
+    water: "#4A90E2",
+    grass: "#6BBE5A",
+    electric: "#F4C300",
+    ice: "#74D0F5",
+    fighting: "#C03F2F",
+    poison: "#9B5BAE",
+    ground: "#D2B35A",
+    flying: "#8FA8F8",
+    psychic: "#F46EA0",
+    bug: "#A8B829",
+    rock: "#B8A038",
+    ghost: "#6D5A8A",
+    dark: "#5A4B3D",
+    dragon: "#6A5AF8",
+    steel: "#A7AFC3",
+    fairy: "#E99DCB",
+    normal: "#A8A878",
+  };
+
+  const getTypeStyle = (typeName) => ({
+    backgroundColor: typeBadgeColors[typeName] || "#d9e7c8",
+    borderColor: "#000",
+  });
+
   const Home = () => {
     const navigation = useNavigation();
     return (
@@ -122,41 +149,112 @@ export default function App() {
 
   const DetailsScreen = ({ route }) => {
     const { pokemon } = route.params;
+
+    const heightInInches = pokemon?.height ? pokemon.height * 3.937 : 0;
+    const heightFeet = Math.floor(heightInInches / 12);
+    const heightInches = Math.round(heightInInches % 12);
+    const heightText = `${heightFeet}'${heightInches.toString().padStart(2, "0")}"`;
+    const weightLbs = pokemon?.weight
+      ? (pokemon.weight * 0.220462).toFixed(1)
+      : "0.0";
+
     return (
-      <View style={styles.detailsContainer}>
-        <View style={styles.topTextBox}>
-          <View style={styles.idRow}>
-            <Text style={styles.pokemonNumber}>#{pokemon?.id}</Text>
+      <SafeAreaView style={styles.detailsScreenWrapper}>
+        <View style={styles.detailsScreen}>
+          <View style={styles.backgroundLayer}>
+            <View style={[styles.backgroundSquare, styles.backgroundSquare1]} />
+            <View style={[styles.backgroundSquare, styles.backgroundSquare2]} />
+            <View style={[styles.backgroundSquare, styles.backgroundSquare3]} />
+            <View style={styles.gridLines}>
+              {Array.from({ length: 80 }).map((_, index) => (
+                <View
+                  key={`h-${index}`}
+                  style={[styles.gridLineHorizontal, { top: index * 48 }]}
+                />
+              ))}
+              {Array.from({ length: 80 }).map((_, index) => (
+                <View
+                  key={`v-${index}`}
+                  style={[styles.gridLineVertical, { left: index * 48 }]}
+                />
+              ))}
+            </View>
           </View>
-          <Text style={styles.pokemonName}>{pokemon?.name}</Text>
-          <View style={styles.typesRow}>
-            {pokemon?.types?.map(({ type }) => (
-              <Text key={type.name} style={styles.typeText}>
-                {type.name}
-              </Text>
-            ))}
+
+          <View style={styles.topBar}>
+            <Text style={styles.topBarText}>INFO</Text>
           </View>
-        </View>
-        <View style={styles.mainRow}>
-          <View style={styles.imageBox}>
-            <Image
-              style={styles.pokemonImage}
-              source={{ uri: pokemon?.sprites?.front_default }}
-            />
-          </View>
-          <View style={styles.statsBox}>
-            {pokemon?.stats?.map(({ stat, base_stat }) => (
-              <View key={stat.name} style={styles.statRow}>
-                <Text style={styles.statName}>{stat.name}</Text>
-                <Text style={styles.statValue}>{base_stat}</Text>
+
+          <View style={styles.detailsCardScreen}>
+            <View style={styles.cardHeader}>
+              <View style={styles.idBadge}>
+                <Text style={styles.idBadgeText}>
+                  #{pokemon?.id.toString().padStart(3, "0")}
+                </Text>
               </View>
-            ))}
+              <Text style={styles.pokemonNameRetro}>{pokemon?.name}</Text>
+              <Text style={styles.pokemonSpecies}>
+                {pokemon?.species?.name}
+              </Text>
+            </View>
+
+            <View style={styles.cardRow}>
+              <View style={styles.spriteBox}>
+                <Image
+                  style={styles.pokemonSprite}
+                  source={{ uri: pokemon?.sprites?.front_default }}
+                />
+              </View>
+
+              <View style={styles.infoColumn}>
+                <View style={styles.typesRowRetro}>
+                  {pokemon?.types?.map(({ type }) => (
+                    <View
+                      key={type.name}
+                      style={[styles.typeTag, getTypeStyle(type.name)]}
+                    >
+                      <Text style={styles.typeTagText}>{type.name}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={styles.metricsBox}>
+                  <View style={styles.metricRow}>
+                    <Text style={styles.metricLabel}>Height</Text>
+                    <Text style={styles.metricValue}>{heightText}</Text>
+                  </View>
+                  <View style={styles.metricRow}>
+                    <Text style={styles.metricLabel}>Weight</Text>
+                    <Text style={styles.metricValue}>{weightLbs} lbs</Text>
+                  </View>
+                </View>
+
+                <View style={styles.statsBoxRetro}>
+                  {pokemon?.stats?.map(({ stat, base_stat }, index) => (
+                    <View
+                      key={stat.name}
+                      style={
+                        index === pokemon.stats.length - 1
+                          ? [styles.statRowRetro, styles.statRowLast]
+                          : styles.statRowRetro
+                      }
+                    >
+                      <Text style={styles.statNameRetro}>{stat.name}</Text>
+                      <Text style={styles.statValueRetro}>{base_stat}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.descriptionBoxRetro}>
+            <Text style={styles.descriptionTextRetro}>
+              {pokemon?.description}
+            </Text>
           </View>
         </View>
-        <View style={styles.descriptionBox}>
-          <Text style={styles.descriptionText}>{pokemon?.description}</Text>
-        </View>
-      </View>
+      </SafeAreaView>
     );
   };
 
@@ -203,10 +301,229 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 12,
   },
-  detailsContainer: {
+  detailsScreenWrapper: {
     flex: 1,
+    backgroundColor: "#ffffff",
+  },
+  detailsScreen: {
+    flex: 1,
+    paddingTop: 8,
+  },
+  backgroundLayer: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  gridLines: {
+    ...StyleSheet.absoluteFillObject,
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  gridLineHorizontal: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: "rgba(0,0,0,0.25)",
+  },
+  gridLineVertical: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 2,
+    backgroundColor: "rgba(0,0,0,0.25)",
+  },
+  backgroundSquare: {
+    position: "absolute",
+    width: 100,
+    height: 100,
+    backgroundColor: "#000",
+    opacity: 0.12,
+    borderRadius: 6,
+  },
+  backgroundSquare1: {
+    top: 24,
+    left: 24,
+  },
+  backgroundSquare2: {
+    top: 100,
+    right: 24,
+  },
+  backgroundSquare3: {
+    top: 260,
+    left: 36,
+  },
+  topBar: {
+    marginHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "#000",
+    backgroundColor: "#d0021b",
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  topBarText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+    letterSpacing: 2,
+  },
+  detailsCardScreen: {
+    margin: 16,
+    borderRadius: 22,
+    backgroundColor: "#ffffff",
+    borderWidth: 2,
+    borderColor: "#000",
+    overflow: "hidden",
+  },
+  cardHeader: {
+    backgroundColor: "#fff",
     padding: 16,
-    backgroundColor: "white",
+    borderBottomWidth: 2,
+    borderBottomColor: "#000",
+  },
+  idBadge: {
+    alignSelf: "flex-start",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: "#fff",
+    borderWidth: 2,
+    borderColor: "#000",
+    marginBottom: 10,
+  },
+  idBadgeText: {
+    fontSize: 14,
+    fontWeight: "bold",
+  },
+  pokemonNameRetro: {
+    fontSize: 28,
+    fontWeight: "bold",
+    textTransform: "capitalize",
+    color: "#000",
+    marginBottom: 6,
+  },
+  pokemonSpecies: {
+    fontSize: 14,
+    color: "#555",
+    textTransform: "capitalize",
+  },
+  cardRow: {
+    flexDirection: "row",
+    padding: 16,
+  },
+  spriteBox: {
+    width: 180,
+    height: 180,
+    borderRadius: 18,
+    backgroundColor: "#f2f0ec",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#000",
+    marginRight: 14,
+  },
+  pokemonSprite: {
+    width: 150,
+    height: 150,
+  },
+  infoColumn: {
+    flex: 1,
+  },
+  typesRowRetro: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginBottom: 12,
+  },
+  typeTag: {
+    backgroundColor: "#d9e7c8",
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  typeTagText: {
+    color: "#fff",
+    fontWeight: "bold",
+    textTransform: "capitalize",
+  },
+  metricsBox: {
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    padding: 12,
+    marginBottom: 12,
+  },
+  metricRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  metricLabel: {
+    fontSize: 12,
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    color: "#555",
+  },
+  metricValue: {
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  statsBoxRetro: {
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    padding: 10,
+    maxWidth: 520,
+    alignSelf: "flex-start",
+  },
+  statRowRetro: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+    paddingVertical: 4,
+    marginBottom: 4,
+  },
+  statRowLast: {
+    borderBottomWidth: 0,
+    marginBottom: 0,
+    paddingBottom: 0,
+  },
+  statNameRetro: {
+    fontSize: 14,
+    textTransform: "capitalize",
+    color: "#333",
+    flex: 1,
+    marginRight: 8,
+  },
+  statValueRetro: {
+    fontSize: 14,
+    fontWeight: "bold",
+    textAlign: "right",
+    minWidth: 40,
+  },
+  descriptionBoxRetro: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: "#d0021b",
+    backgroundColor: "#fff",
+  },
+  descriptionTextRetro: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: "#333",
+    textAlign: "left",
   },
   topTextBox: {
     paddingBottom: 16,
